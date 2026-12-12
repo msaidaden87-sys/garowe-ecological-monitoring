@@ -1,0 +1,91 @@
+/* GAROWE ECOLOGICAL MONITORING DASHBOARD */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f2;
+  color: #26352b;
+}
+
+header {
+  background: linear-gradient(120deg, #104b32, #238653);
+  color: white;
+  padding: 35px 25px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+header p {
+  margin: 7px;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px;
+}
+
+.welcome {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 10px #00000012;
+}
+
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.indicators article {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  border-top: 4px solid #238653;
+  box-shadow: 0 2px 10px #00000012;
+}
+
+.indicators h3 {
+  color: #176b3a;
+  font-size: 23px;
+}
+
+section:not(.welcome) {
+  background: white;
+  padding: 22px;
+  margin-bottom: 25px;
+  border-radius: 12px;
+}
+
+canvas {
+  width: 100%;
+  max-height: 350px;
+  margin: 20px 0;
+}
+
+@media (max-width: 750px) {
+  .indicators {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  header h1 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 450px) {
+  .indicators {
+    grid-template-columns: 1fr;
+  }
+}
