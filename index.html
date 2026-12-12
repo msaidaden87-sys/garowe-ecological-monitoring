@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garowe Ecological Monitoring Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>GAROWE ECOLOGICAL MONITORING</h1>
+    <p>Environmental Recovery Assessment | Puntland, Somalia</p>
+    <p>Monitoring period: 2000–2026</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Ecological Recovery Dashboard</h2>
+      <p>Monitoring vegetation, rainfall, land surface
+      temperature and land-cover changes in Garowe.</p>
+    </section>
+
+    <section class="indicators">
+      <article>
+        <h3>NDVI</h3>
+        <p>Vegetation greenness</p>
+      </article>
+      <article>
+        <h3>SAVI</h3>
+        <p>Soil-adjusted vegetation</p>
+      </article>
+      <article>
+        <h3>LST</h3>
+        <p>Land surface temperature</p>
+      </article>
+      <article>
+        <h3>CHIRPS</h3>
+        <p>Rainfall monitoring</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Environmental Trend Analysis</h2>
+      <canvas id="ndviChart"></canvas>
+      <canvas id="rainfallChart"></canvas>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
