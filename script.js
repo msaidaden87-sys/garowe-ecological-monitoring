@@ -1,16 +1,7 @@
 
-// ===================================================
 // GAROWE ECOLOGICAL MONITORING DASHBOARD
-// Annual environmental trend visualization
-// Period: 2000–2026
-// ===================================================
+// Annual environmental trends using CSV datasets
 
-const YEARS = Array.from(
-  { length: 27 },
-  (_, i) => 2000 + i
-);
-
-// Dashboard chart configuration
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: true,
@@ -35,7 +26,7 @@ function createChart(canvasId, label, color, unit) {
   const canvas = document.getElementById(canvasId);
 
   if (!canvas || typeof Chart === "undefined") {
-    console.error("Chart canvas or Chart.js unavailable:", canvasId);
+    console.error("Chart unavailable:", canvasId);
     return null;
   }
 
@@ -51,8 +42,7 @@ function createChart(canvasId, label, color, unit) {
         borderWidth: 2,
         pointRadius: 3,
         tension: 0.25,
-        fill: true,
-        spanGaps: false
+        fill: true
       }]
     },
     options: {
@@ -66,7 +56,7 @@ function createChart(canvasId, label, color, unit) {
         tooltip: {
           callbacks: {
             label: context =>
-              `${context.parsed.y} ${unit}`
+              `${context.parsed.y.toFixed(3)} ${unit}`
           }
         }
       },
@@ -83,7 +73,7 @@ function createChart(canvasId, label, color, unit) {
   });
 }
 
-// Initialize dashboard charts
+// Initialize charts
 const ndviChart = createChart(
   "ndviChart",
   "Annual Vegetation Index (NDVI)",
@@ -95,38 +85,52 @@ const rainfallChart = createChart(
   "rainfallChart",
   "Annual Rainfall (CHIRPS)",
   "#2478C4",
-  "mm"
+  "Rainfall"
 );
 
-// Load annual environmental data
+// Read CSV data
+async function loadCSV(file) {
+  const response = await fetch(file);
+
+  if (!response.ok) {
+    throw new Error("Could not load " + file);
+  }
+
+  const text = await response.text();
+
+  const lines = text.trim().split(/\r?\n/);
+
+  const headers = lines[0].split(",").map(h => h.trim());
+
+  return lines.slice(1).map(line => {
+    const values = line.split(",");
+
+    const record = {};
+
+    headers.forEach((header, index) => {
+      record[header] = values[index]?.trim();
+    });
+
+    return record;
+  });
+}
+
+// Load indicator data
 async function loadIndicator(file, chart, valueField) {
   if (!chart) return;
 
   try {
-    const response = await fetch(file);
-
-    if (!response.ok) {
-      throw new Error("Dataset not available");
-    }
-
-    const records = await response.json();
-
-    if (!Array.isArray(records)) {
-      throw new Error("Invalid dataset format");
-    }
+    const records = await loadCSV(file);
 
     const validRecords = records
       .filter(record =>
-        Number.isInteger(Number(record.year)) &&
-        Number(record.year) >= 2000 &&
-        Number(record.year) <= 2026 &&
-        record[valueField] !== null &&
+        Number.isFinite(Number(record.year)) &&
         Number.isFinite(Number(record[valueField]))
       )
       .sort((a, b) => Number(a.year) - Number(b.year));
 
     chart.data.labels = validRecords.map(
-      record => record.year
+      record => Number(record.year)
     );
 
     chart.data.datasets[0].data = validRecords.map(
@@ -138,33 +142,27 @@ async function loadIndicator(file, chart, valueField) {
     console.log(file, "loaded:", validRecords.length);
 
   } catch (error) {
-    console.warn(file, error.message);
-    chart.data.labels = [];
-    chart.data.datasets[0].data = [];
-    chart.update();
+    console.error(error);
   }
 }
 
-// Load NDVI and rainfall datasets
+// Initialize dashboard
 async function initializeDashboard() {
-
   await Promise.all([
     loadIndicator(
-      "data/annual_ndvi.json",
+      "Garoowe_Annual_Ecological_Statistics.csv",
       ndviChart,
       "NDVI"
     ),
 
     loadIndicator(
-      "data/annual_rainfall.json",
+      "Garoowe_Annual_CHIRPS_Rainfall.csv",
       rainfallChart,
-      "Rainfall_mm"
+      "Rainfall"
     )
   ]);
 
-  console.log(
-    "Garowe ecological dashboard initialized."
-  );
+  console.log("Garowe dashboard initialized.");
 }
 
 initializeDashboard();
