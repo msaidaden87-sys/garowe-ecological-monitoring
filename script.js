@@ -73,12 +73,26 @@ function createChart(canvasId, label, color, unit) {
   });
 }
 
-// Initialize charts
+// Initialize four environmental charts
 const ndviChart = createChart(
   "ndviChart",
   "Annual Vegetation Index (NDVI)",
   "#168447",
   "NDVI"
+);
+
+const saviChart = createChart(
+  "saviChart",
+  "Soil-Adjusted Vegetation Index (SAVI)",
+  "#70A83B",
+  "SAVI"
+);
+
+const lstChart = createChart(
+  "lstChart",
+  "Land Surface Temperature (LST)",
+  "#D97706",
+  "Temperature"
 );
 
 const rainfallChart = createChart(
@@ -97,14 +111,12 @@ async function loadCSV(file) {
   }
 
   const text = await response.text();
-
   const lines = text.trim().split(/\r?\n/);
 
   const headers = lines[0].split(",").map(h => h.trim());
 
   return lines.slice(1).map(line => {
     const values = line.split(",");
-
     const record = {};
 
     headers.forEach((header, index) => {
@@ -115,7 +127,7 @@ async function loadCSV(file) {
   });
 }
 
-// Load indicator data
+// Load environmental indicator
 async function loadIndicator(file, chart, valueField) {
   if (!chart) return;
 
@@ -125,7 +137,8 @@ async function loadIndicator(file, chart, valueField) {
     const validRecords = records
       .filter(record =>
         Number.isFinite(Number(record.year)) &&
-        Number.isFinite(Number(record[valueField]))
+        Number.isFinite(Number(record[valueField])) &&
+        record[valueField] !== ""
       )
       .sort((a, b) => Number(a.year) - Number(b.year));
 
@@ -139,10 +152,10 @@ async function loadIndicator(file, chart, valueField) {
 
     chart.update();
 
-    console.log(file, "loaded:", validRecords.length);
+    console.log(file, valueField, "loaded:", validRecords.length);
 
   } catch (error) {
-    console.error(error);
+    console.error(file, error);
   }
 }
 
@@ -156,13 +169,25 @@ async function initializeDashboard() {
     ),
 
     loadIndicator(
+      "Garoowe_Annual_Ecological_Statistics.csv",
+      saviChart,
+      "SAVI"
+    ),
+
+    loadIndicator(
+      "Garoowe_Annual_Ecological_Statistics.csv",
+      lstChart,
+      "LST"
+    ),
+
+    loadIndicator(
       "Garoowe_Annual_CHIRPS_Rainfall.csv",
       rainfallChart,
       "Rainfall"
     )
   ]);
 
-  console.log("Garowe dashboard initialized.");
+  console.log("All four environmental charts initialized.");
 }
 
 initializeDashboard();
